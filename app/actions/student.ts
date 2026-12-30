@@ -7,6 +7,7 @@ import {
   clearStudentSession,
 } from "@/lib/student/session";
 import { StudentNameTakenError } from "@/lib/student/name";
+import { getStudentProfile } from "@/lib/tracks/data";
 
 export interface StudentFormState {
   error?: string;
@@ -22,7 +23,23 @@ export async function enterJavoodle(
   }
 
   try {
-    await createStudentSession(parsed.data);
+    const session = await createStudentSession(parsed.data);
+    
+    // Check if onboarding is already completed
+    if (session.studentId) {
+      const profile = await getStudentProfile(session.studentId);
+      if (profile?.onboardingCompleted) {
+        redirect("/dashboard");
+      }
+    }
+    
+    // Redirect to onboarding for new students or those without completed onboarding
+    // Only if database is configured (cookie-only mode skips onboarding)
+    if (session.persistent) {
+      redirect("/onboarding");
+    } else {
+      redirect("/dashboard");
+    }
   } catch (e) {
     if (e instanceof StudentNameTakenError) {
       return {
@@ -34,7 +51,6 @@ export async function enterJavoodle(
         "Couldn't reach the learning database. Please try again in a moment.",
     };
   }
-  redirect("/dashboard");
 }
 
 export async function leaveJavoodle(): Promise<void> {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Code2, ClipboardList, ArrowRight, LogOut, User, Zap, HelpCircle, FileCheck2, Trophy, History, Clock, BookOpen, PlayCircle, Brain, TrendingUp } from "lucide-react";
+import { Code2, ClipboardList, ArrowRight, LogOut, User, Zap, HelpCircle, FileCheck2, Trophy, History, Clock, BookOpen, PlayCircle, Brain, TrendingUp, Plus } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { AtmosphereSettings } from "@/components/atmosphere/AtmosphereSettings";
 import { UnlockToast } from "@/components/achievements/UnlockToast";
@@ -13,6 +13,7 @@ import { rankForLevel, type AchievementDef } from "@/lib/achievements/defs";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { leaveJavoodle } from "@/app/actions/student";
 import type { DashboardStats, RecentActivity } from "@/lib/student/stats";
+import type { StudentProfile, LearningTrack } from "@/lib/tracks/data";
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
 const item = {
@@ -33,7 +34,7 @@ const quickLinks = [
   { href: "/growth", label: "Growth", icon: TrendingUp, tone: "bg-lav-100 text-lav-600" },
 ];
 
-export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto = 0, xpForNext = 150, streak = 0, newAchievements = [] }: {
+export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto = 0, xpForNext = 150, streak = 0, newAchievements = [], profile, learningTracks = [] }: {
   name: string;
   stats: DashboardStats;
   activity: RecentActivity;
@@ -43,11 +44,15 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
   xpForNext?: number;
   streak?: number;
   newAchievements?: AchievementDef[];
+  profile?: StudentProfile | null;
+  learningTracks?: LearningTrack[];
 }) {
   const rank = rankForLevel(level);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const hasActivity = activity.lastExam || activity.lastCoding || activity.latestResult || activity.pendingEvals > 0;
+  const primaryTech = profile?.primaryTechnology;
+  const hasTracks = learningTracks.length > 0;
 
   const statValue = (key: (typeof statCards)[number]["key"]) =>
     key === "xp" ? stats.xp : key === "questionsSolved" ? stats.questionsSolved : stats.examsTaken;
@@ -60,7 +65,7 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
       className="mx-auto flex w-full max-w-5xl flex-col gap-8 py-8"
     >
       {/* Welcome */}
-      <motion.section variants={item} className="flex flex-col items-center gap-4 text-center">
+      <motion.section variants={item} className="relative flex flex-col items-center gap-4 text-center">
         <motion.div
           initial={{ rotate: -12, opacity: 0 }}
           animate={{ rotate: 0, opacity: 1 }}
@@ -74,7 +79,7 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
             Hey, {name}! 👋
           </h1>
           <p className="mt-2 text-lg font-semibold text-ink-500">
-            {greeting} — ready for another little Java adventure?
+            {greeting} — ready for another little {primaryTech ? primaryTech.shortName : "Java"} adventure?
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <p className="inline-flex items-center gap-1.5 rounded-full border border-lav-300/40 bg-lav-100/60 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-lav-400">
@@ -93,7 +98,7 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
       {stats.persistent && (
         <motion.section variants={item} className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {statCards.map((s) => (
-            <Card key={s.key} className="flex items-center gap-3 p-4">
+            <Card glass key={s.key} className="flex items-center gap-3 p-4">
               <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${s.tone}`}>
                 <s.icon className="h-5 w-5" />
               </span>
@@ -105,7 +110,7 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
               </div>
             </Card>
           ))}
-          <Card className="flex items-center gap-3 p-4">
+          <Card glass className="flex items-center gap-3 p-4">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-lav-100 text-lav-400">
               <Trophy className="h-5 w-5" />
             </span>
@@ -127,7 +132,7 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
       {nextLesson && (
         <motion.section variants={item}>
           <Link href={`/learn/lesson/${nextLesson.lessonId}`} className="block">
-            <Card interactive className="flex flex-wrap items-center gap-4 border-lav-300/50 bg-gradient-to-r from-lav-50 to-cream-100 p-5">
+            <Card glass interactive className="flex flex-wrap items-center gap-4 border-lav-300/50 bg-gradient-to-r from-lav-50 to-cream-100 p-5">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lav-100 text-lav-500">
                 <PlayCircle className="h-6 w-6" />
               </span>
@@ -148,7 +153,7 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
       <motion.section variants={item} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {quickLinks.map((l) => (
           <Link key={l.href} href={l.href}>
-            <Card interactive className="flex flex-col items-center gap-2 p-4 text-center">
+            <Card glass interactive className="flex flex-col items-center gap-2 p-4 text-center">
               <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${l.tone}`}>
                 <l.icon className="h-5 w-5" />
               </span>
@@ -158,11 +163,56 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
         ))}
       </motion.section>
 
+      {/* My Learning Tracks */}
+      {hasTracks && (
+        <motion.section variants={item}>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-extrabold uppercase tracking-widest text-ink-400">My Learning Tracks</h2>
+            <Link href="/tracks" className="text-xs font-extrabold text-lav-500 hover:text-lav-400 flex items-center gap-1">
+              View all <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {learningTracks.slice(0, 3).map((track) => (
+              <Link key={track.id} href={`/tracks/${track.technologyId}`} className="block">
+                <Card glass interactive className="flex items-center gap-3 p-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl" style={{ backgroundColor: `${track.technology.color}20` }}>
+                    {track.technology.icon}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-extrabold text-ink-800">{track.technology.displayName}</p>
+                      {track.isPrimary && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-lav-100 text-[10px] font-extrabold uppercase tracking-wider text-lav-500">Primary</span>
+                      )}
+                    </div>
+                    <p className="text-xs font-semibold text-ink-400 mt-0.5">Level {track.currentLevel} · {track.totalXp} XP</p>
+                    <div className="mt-1.5 flex items-center gap-2 text-xs font-bold text-ink-400">
+                      <span>{track.lessonsCompleted} lessons</span>
+                      <span>·</span>
+                      <span>{track.practiceCompleted} practice</span>
+                    </div>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+            {learningTracks.length === 0 && (
+              <Link href="/tracks" className="block">
+                <Card glass interactive className="flex items-center justify-center gap-2 p-4 border-dashed border-2 border-cream-300">
+                  <Plus className="h-5 w-5 text-ink-400" />
+                  <span className="text-sm font-extrabold text-ink-400">Add a track</span>
+                </Card>
+              </Link>
+            )}
+          </div>
+        </motion.section>
+      )}
+
       {/* Two activity cards */}
       <motion.section variants={item} className="grid w-full gap-5 sm:grid-cols-2">
         <motion.div whileHover={{ y: -6, scale: 1.02 }} transition={{ type: "spring", stiffness: 250 }}>
           <Link href="/exams" className="block h-full">
-            <Card className="flex h-full flex-col items-center gap-3 border-lav-200 bg-gradient-to-br from-lav-50 to-cream-100 p-8 text-center">
+            <Card glass className="flex h-full flex-col items-center gap-3 border-lav-200 bg-gradient-to-br from-lav-50 to-cream-100 p-8 text-center">
               <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-lav-100">
                 <ClipboardList className="h-8 w-8 text-lav-400" />
               </span>
@@ -177,7 +227,7 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
 
         <motion.div whileHover={{ y: -6, scale: 1.02 }} transition={{ type: "spring", stiffness: 250 }}>
           <Link href="/coding" className="block h-full">
-            <Card className="flex h-full flex-col items-center gap-3 border-mint-200 bg-gradient-to-br from-mint-50 to-cream-100 p-8 text-center">
+            <Card glass className="flex h-full flex-col items-center gap-3 border-mint-200 bg-gradient-to-br from-mint-50 to-cream-100 p-8 text-center">
               <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-mint-100">
                 <Code2 className="h-8 w-8 text-mint-400" />
               </span>
@@ -193,7 +243,7 @@ export function Dashboard({ name, stats, activity, nextLesson, level = 1, xpInto
 
       {/* Recent activity — real data only */}
       <motion.section variants={item}>
-        <Card className="p-5">
+        <Card glass className="p-5">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink-800">
             <History className="h-5 w-5 text-lav-400" /> Recent activity
           </h2>

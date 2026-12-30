@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { BookOpen, Brain, Code2, ClipboardList, FlaskConical, TrendingUp, Target, Eye, Hammer } from "lucide-react";
+import { BookOpen, Brain, Code2, ClipboardList, FlaskConical, TrendingUp, Target, Eye, Hammer, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Wordmark } from "@/components/ui/Wordmark";
 
@@ -16,6 +16,7 @@ const items = [
   { href: "/visualizer", label: "Visualizer", icon: Eye },
   { href: "/projects", label: "Projects", icon: Hammer },
   { href: "/exams", label: "Exams", icon: ClipboardList },
+  { href: "/tracks", label: "Tracks", icon: Layers },
   { href: "/growth", label: "Growth", icon: TrendingUp },
 ];
 
@@ -29,7 +30,7 @@ export function StudentNav() {
     >
       <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center justify-between gap-2 px-4 sm:px-6">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <Wordmark className="text-xl font-extrabold tracking-tight" accentClass="text-lav-400" />
+          <span className="flex items-center gap-1.5"><Wordmark className="text-xl font-extrabold tracking-tight" accentClass="text-lav-400" /></span>
         </Link>
 
         <ul className="flex items-center gap-1 overflow-x-auto">
